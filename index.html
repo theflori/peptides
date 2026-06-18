@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peptid-Vials Katalog</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#F1F5F9;color:#0f172a;min-height:100vh}
+.header{background:linear-gradient(135deg,#0f172a,#1e293b);padding:28px 20px 20px;color:#fff}
+.header h1{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.header p{font-size:11px;opacity:.5;margin-top:4px}
+.search-bar{padding:10px 14px 8px;background:#fff;border-bottom:1px solid #E2E8F0;position:sticky;top:0;z-index:10}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;padding:10px 12px 10px 34px;border:2px solid #E2E8F0;border-radius:8px;font-size:13px;outline:none;background:#F8FAFC}
+.search-wrap input:focus{border-color:#8B5CF6}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:15px;color:#94A3B8;pointer-events:none}
+.search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;font-size:16px;color:#94A3B8;cursor:pointer;display:none}
+.tabs-wrap{overflow-x:auto;white-space:nowrap;padding:8px 12px;background:#fff;border-bottom:1px solid #E2E8F0}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tab{display:inline-block;padding:6px 13px;margin-right:6px;border-radius:20px;font-size:12px;cursor:pointer;white-space:nowrap;border:1px solid #E2E8F0;background:#fff;color:#64748B;font-weight:400}
+.tab-guide{border:2px dashed #C4B5FD !important;color:#7C3AED !important;font-weight:700 !important}
+.tab-guide.active{border-style:solid !important;background:#F3EEFF !important}
+.content{padding:14px}
+.rec-box{border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.rec-top{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.rec-box p{font-size:12.5px;color:#334155;line-height:1.6}
+.item{background:#fff;border-radius:8px;border:1px solid #E2E8F0;overflow:hidden;margin-bottom:6px}
+.item.is-neu{border-color:#86EFAC}
+.item-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;cursor:pointer;gap:8px}
+.item-title{font-size:13px;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.item-sub{font-size:11px;color:#94A3B8;margin-top:2px}
+.stars{color:#F59E0B;font-size:12px;letter-spacing:1px;flex-shrink:0}
+.arrow{font-size:14px;color:#94A3B8;transition:transform .2s;flex-shrink:0;display:inline-block}
+.arrow.open{transform:rotate(180deg)}
+.badge{font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:3px;white-space:nowrap;display:inline-block}
+.b-neu{background:#DCFCE7;color:#16A34A}
+.b-hot{background:#FEF2F2;color:#DC2626;border:1px solid #FECACA}
+.b-trend{background:#F3EEFF;color:#7C3AED;border:1px solid #DDD6FE}
+.b-top{background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE}
+.b-cat{font-size:10px;font-weight:400;padding:1px 6px;border-radius:3px;margin-left:4px}
+.detail{padding:2px 12px 14px;border-top:1px solid #F1F5F9}
+.laien{margin-top:8px;padding:10px 12px;background:#FFFBEB;border-radius:8px;border:1px solid #FDE68A}
+.laien-lbl{font-size:10px;font-weight:700;color:#B45309;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.laien-txt{font-size:12.5px;color:#78350F;line-height:1.7}
+.empf{font-size:10.5px;font-weight:600;padding:4px 8px;border-radius:5px;margin-top:8px;display:inline-block}
+.e-green{color:#059669;background:#ECFDF5}
+.e-blue{color:#2563EB;background:#EFF6FF}
+.e-yellow{color:#D97706;background:#FFFBEB}
+.e-purple{color:#7C3AED;background:#F5F3FF}
+.e-red{color:#DC2626;background:#FEF2F2}
+.purity-tag{display:inline-block;padding:2px 7px;background:#ECFDF5;color:#059669;border-radius:4px;font-size:11px;font-weight:600;margin-top:6px}
+.slbl{font-size:10px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;margin-top:8px}
+.stxt{font-size:12px;color:#334155;line-height:1.6}
+.routes{margin-top:8px;padding:8px 10px;background:#F8FAFC;border-radius:6px;border:1px solid #E2E8F0}
+.rlbl{font-size:10px;font-weight:700;color:#0EA5E9;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.rrow{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:10.5px}
+.rname{min-width:90px;font-weight:600;color:#334155}
+.rbar-bg{width:45px;height:5px;background:#E2E8F0;border-radius:3px;overflow:hidden;flex-shrink:0}
+.rbar{height:100%;border-radius:3px}
+.rbio{font-weight:700;min-width:38px}
+.rnote{color:#64748B;flex:1}
+.guide-intro{padding:12px 14px;background:linear-gradient(135deg,#F3EEFF,#EDE9FE);border-radius:10px;border:1px solid #DDD6FE;margin-bottom:10px}
+.guide-intro h2{font-size:15px;font-weight:700;color:#5B21B6}
+.guide-intro p{font-size:11.5px;color:#6D28D9;margin-top:3px;line-height:1.4}
+.gitem{background:#fff;border-radius:8px;border:1px solid #E2E8F0;overflow:hidden;margin-bottom:6px}
+.ghead{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;cursor:pointer}
+.ghead-left{display:flex;align-items:center;gap:8px}
+.ghead-icon{font-size:18px}
+.ghead-title{font-size:13.5px;font-weight:600}
+.gcontent{padding:2px 12px 14px;border-top:1px solid #F1F5F9}
+.gcontent pre{margin-top:6px;font-size:12.5px;line-height:1.7;color:#334155;font-family:system-ui,sans-serif;white-space:pre-wrap;word-break:break-word}
+.scount{margin-bottom:8px;font-size:12px;color:#64748B}
+.sempty{text-align:center;padding:30px;color:#94A3B8}
+.sempty-icon{font-size:28px;margin-bottom:8px}
+.sempty p{font-size:13px}
+.disc{margin:8px 14px 20px;padding:10px;background:#FEF2F2;border-radius:8px;border:1px solid #FECACA}
+.disc p{font-size:10px;color:#991B1B;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Peptid-Vials Katalog</h1>
+  <p>190+ Produkte | Wirkung | Verabreichung | Empfehlungen</p>
+</div>
+
+<div class="search-bar">
+  <div class="search-wrap">
+    <span class="search-icon">&#128269;</span>
+    <input id="si" type="text" placeholder="Suche: fokus, abnehmen, schlaf, libido, haut, heilung...">
+    <button class="search-clear" id="sc">&#10005;</button>
+  </div>
+</div>
+
+<div class="tabs-wrap" id="tw"></div>
+<div id="app"></div>
+
+<div class="disc">
+  <p>Nur zu Informationszwecken. Viele Peptide sind nicht fuer den menschlichen Gebrauch zugelassen. Bioverfuegbarkeitswerte sind Schaetzungen. Immer Arzt konsultieren.</p>
+</div>
+
+<script>
+var D=[{id:"weight",name:"Gewichtsverlust",bg:"#FEF0EC",co:"#E85D3A",bd:"#FECACA",rec:"Retatrutide staerkstes (28.7% Phase-3). Tirzepatide zugelassen. Semaglutide am besten erforscht.",top:"Retatrutide",items:[
+{n:"Tirzepatide",pu:"99%+",s:5,hot:"TOP",tags:["abnehmen","appetit","gewicht","fett","hunger","stoffwechsel","blutzucker","diabetes","satt","diaet"],la:"ABNEHMEN: #1 meistgesuchtes Peptid weltweit. Schaltet Hunger fast komplett aus, 20-22% Gewichtsverlust. Wirkt auf 2 Rezeptoren (GIP+GLP-1). FDA-zugelassen.",em:"Sehr empfehlenswert",ev:"FDA-zugelassen",do:"5mg | 10mg | 15mg | 20mg | 30mg | 40mg | 60mg | 100mg",ro:[{w:"s.c. Injektion",b:80,no:"1x woechentlich"}]},
+{n:"Semaglutide",pu:"99%+",s:5,hot:"TOP",tags:["abnehmen","appetit","gewicht","fett","hunger","stoffwechsel","blutzucker","diabetes","satt","diaet","ozempic","wegovy"],la:"ABNEHMEN: Ozempic/Wegovy-Wirkstoff. 15-17% Gewichtsverlust. Am laengsten erforscht, Millionen Nutzer weltweit.",em:"Sehr empfehlenswert",ev:"FDA-zugelassen",do:"2mg | 5mg | 10mg | 15mg | 20mg | 30mg",ro:[{w:"s.c. Injektion",b:89,no:"1x woechentlich"}]},
+{n:"Retatrutide",pu:"99%+",s:5,hot:"HOT",tags:["abnehmen","appetit","gewicht","fett","hunger","stoffwechsel","diaet","fettleber","leber"],la:"ABNEHMEN STAERKSTES: +512% Suchwachstum! 3 Rezeptoren. 28.7% Gewichtsverlust in TRIUMPH-4. Verbrennt Fett aktiv, schuetzt Muskeln, reduziert Leberfett um 86%.",em:"Sehr empfehlenswert",ev:"Phase-3 TRIUMPH",do:"5mg | 10mg | 15mg | 20mg | 30mg | 50mg | 60mg",ro:[{w:"s.c. Injektion",b:80,no:"1x woechentlich"}]},
+{n:"Survodutide",pu:"98%+",s:4,neu:1,tags:["abnehmen","fett","fettleber","leber","stoffwechsel"],la:"ABNEHMEN + LEBER: Speziell fuer Fettleber UND Gewichtsverlust. Phase-3.",em:"Empfehlenswert bei Fettleber",ev:"Phase-3",do:"10mg",ro:[{w:"s.c. Injektion",b:80,no:"1x woechentlich"}]},
+{n:"Mazdutide",pu:"98%+",s:3,neu:1,tags:["abnehmen","gewicht","fett","appetit"],la:"ABNEHMEN: Chinesisches Pendant zu Tirzepatide. In China zugelassen.",em:"Bedingt empfehlenswert",ev:"Zugelassen in China",do:"5mg | 10mg",ro:[{w:"s.c. Injektion",b:80,no:"1x woechentlich"}]},
+{n:"Cagrilintide",pu:"98%+",s:4,tags:["abnehmen","satt","appetit","gewicht"],la:"SAETTIGUNG: Amylin-Analogon. Macht schneller satt. Am besten mit Semaglutide.",em:"Empfehlenswert als Combo",ev:"Phase-3",do:"5mg | 10mg | 20mg",ro:[{w:"s.c. Injektion",b:82,no:"1x woechentlich"}]},
+{n:"Cagrilintide+Semaglutide Combo",pu:"98%+",s:4,tags:["abnehmen","satt","appetit","combo"],la:"ABNEHMEN COMBO: Fertige CagriSema-Kombination in einem Vial.",em:"Empfehlenswert",ev:"In Entwicklung",do:"10mg",ro:[{w:"s.c. Injektion",b:85,no:"1x woechentlich"}]},
+{n:"Retatrutide+Cagrilintide Combo",pu:"98%+",s:3,neu:1,tags:["abnehmen","combo","experimentell"],la:"EXPERIMENTAL: Triple-Agonist + Amylin. Keine Studiendaten zur Kombi.",em:"Nur fuer Erfahrene",ev:"Keine Kombi-Daten",do:"10mg",ro:[{w:"s.c. Injektion",b:80,no:"Experimentell"}]},
+{n:"AOD9604 / HGH Frag",pu:"98%+",s:2,tags:["fett","fettverbrennung"],la:"FETTVERBRENNUNG: Wachstumshormon-Fragment. Klinisch enttaeuschend.",em:"Wenig empfehlenswert",ev:"Niedrig",do:"2mg | 5mg | 10mg",ro:[{w:"s.c. Injektion",b:92,no:"Taeglich"}]},
+{n:"Adipotide",pu:"98%+",s:2,neu:1,tags:["fett","experimentell"],la:"EXTREM: Toetet Fettgewebe-Blutgefaesse. Radikal. Nierentoxisch!",em:"Nicht empfehlenswert",ev:"Niedrig",do:"2mg | 5mg",ro:[{w:"s.c. Injektion",b:85,no:"Experimentell"}]},
+{n:"5-Amino-1MQ",pu:"98%+",s:3,neu:1,tags:["fett","fettverbrennung","stoffwechsel"],la:"FETTVERBRENNUNG: Blockiert Fettzell-Vermehrung (NNMT-Hemmung). Neuer Ansatz.",em:"Bedingt empfehlenswert",ev:"Praeklinisch",do:"5mg | 10mg | 50mg",ro:[{w:"s.c. Injektion",b:90,no:"Taeglich"}]}
+]},{id:"growth",name:"Wachstumshormon",bg:"#EBF3FC",co:"#2D7DD2",bd:"#BFDBFE",rec:"CJC/Ipa-Combo Goldstandard. HGH bis 36IU.",top:"CJC-1295 + Ipamorelin",items:[
+{n:"HGH 191AA (Somatropin)",pu:"96.5-98%+",s:5,tags:["muskelaufbau","muskeln","fettabbau","anti-aging","regeneration","schlaf","haut","haare","kraft","wachstumshormon"],la:"MUSKELAUFBAU + FETTABBAU + ANTI-AGING: Echtes Wachstumshormon. Baut Muskeln auf, verbrennt Bauchfett, strafft Haut, vertieft Schlaf.",em:"Sehr empfehlenswert",ev:"Zugelassen",do:"6IU | 10IU | 12IU | 15IU | 24IU | 36IU",ro:[{w:"s.c. Injektion",b:80,no:"1-2x taeglich"}]},
+{n:"CJC-1295 noDAC + Ipa Combo",pu:"98%+",s:5,hot:"TOP",tags:["schlaf","regeneration","anti-aging","fettabbau","muskelaufbau","erholung","haut","wachstumshormon","tiefschlaf"],la:"SCHLAF + REGENERATION + ANTI-AGING: Beliebteste GH-Combo. Tieferer Schlaf ab Woche 1, schnellere Erholung, straffere Haut.",em:"Sehr empfehlenswert",ev:"Gut dokumentiert",do:"10mg",ro:[{w:"s.c. Injektion",b:92,no:"Abends vor dem Schlafen"}]},
+{n:"CJC-1295 no DAC",pu:"98%+",s:4,tags:["wachstumshormon","regeneration","schlaf"],la:"GH-BOOST: Signalpeptid. Am besten mit Ipamorelin kombinieren.",em:"Empfehlenswert in Kombination",ev:"Mittel",do:"2mg | 5mg | 10mg",ro:[{w:"s.c. Injektion",b:92,no:"1-3x taeglich"}]},
+{n:"CJC-1295 mit DAC",pu:"98%+",s:4,neu:1,tags:["wachstumshormon","regeneration","bequem"],la:"GH-BOOST BEQUEM: Haelt 8 Tage. Nur 2x/Woche spritzen. Weniger natuerlich.",em:"Bedingt empfehlenswert",ev:"Mittel",do:"2mg | 5mg",ro:[{w:"s.c. Injektion",b:92,no:"2x pro Woche"}]},
+{n:"Ipamorelin",pu:"98%+",s:4,tags:["schlaf","regeneration","erholung","wachstumshormon","einsteiger","anti-aging"],la:"SCHLAF + ERHOLUNG EINSTEIGER: Sanftester GH-Booster. Kein Hunger, kein Cortisol. Perfekter Einstieg.",em:"Sehr empfehlenswert fuer Einsteiger",ev:"Mittel-Hoch",do:"2mg | 5mg | 10mg",ro:[{w:"s.c. Injektion",b:92,no:"2-3x taeglich"}]},
+{n:"Tesamorelin",pu:"98%+",s:4,tags:["bauchfett","fett","fettabbau","wachstumshormon"],la:"BAUCHFETT: FDA-zugelassen gegen gefaehrliches inneres Bauchfett.",em:"Empfehlenswert bei Bauchfett",ev:"FDA-zugelassen",do:"2mg | 5mg | 10mg | 20mg",ro:[{w:"s.c. Injektion",b:88,no:"1x taeglich"}]},
+{n:"Sermorelin",pu:"98%+",s:3,tags:["wachstumshormon","anti-aging","schlaf"],la:"KLASSIKER: GH-Booster seit den 90ern. Sicher, bewaehrt, schwaecher als neuere.",em:"Solide Wahl",ev:"Ehemals FDA-zugelassen",do:"2mg | 5mg | 10mg",ro:[{w:"s.c. Injektion",b:88,no:"Abends"}]},
+{n:"Hexarelin",pu:"98%+",s:3,tags:["wachstumshormon","muskelaufbau"],la:"STAERKSTER GH-BOOST: Potentester Freisetzer. Gewoehnung nach 4-8 Wochen.",em:"Bedingt empfehlenswert",ev:"Mittel",do:"2mg | 5mg",ro:[{w:"s.c. Injektion",b:92,no:"Max 8 Wochen"}]},
+{n:"GHRP-2",pu:"98%+",s:3,tags:["wachstumshormon","appetit","muskelaufbau","budget"],la:"BUDGET GH-BOOST: Guenstig. Macht hungrig - gut zum Zunehmen.",em:"Budget-Option",ev:"Mittel",do:"5mg | 10mg",ro:[{w:"s.c. Injektion",b:92,no:"2-3x taeglich"}]},
+{n:"GHRP-6",pu:"98%+",s:2,tags:["appetit","zunehmen","wachstumshormon"],la:"APPETIT: Macht extrem hungrig. Nur sinnvoll zum Zunehmen.",em:"Wenig empfehlenswert",ev:"Mittel",do:"5mg | 10mg",ro:[{w:"s.c. Injektion",b:92,no:"2-3x taeglich"}]},
+{n:"IGF-1 LR3",pu:"99%+",s:4,neu:1,tags:["muskelaufbau","muskeln","kraft","anabol"],la:"MUSKELAUFBAU DIREKT: Starker Wachstumsfaktor. Potent, mehr Risiko.",em:"Fuer Fortgeschrittene",ev:"Mittel",do:"0.1mg | 1mg",ro:[{w:"s.c. Injektion",b:88,no:"Post-Workout"}]},
+{n:"MGF",pu:"98%+",s:3,tags:["muskelaufbau","muskelreparatur","regeneration"],la:"MUSKEL-REPARATUR: Aktiviert Stammzellen nach Training. Lokal spritzen.",em:"Bedingt empfehlenswert",ev:"Niedrig-Mittel",do:"2mg",ro:[{w:"i.m. lokal",b:90,no:"In trainierten Muskel"}]},
+{n:"PEG-MGF",pu:"98%+",s:3,neu:1,tags:["muskelaufbau","muskelreparatur","regeneration"],la:"MUSKEL-REPARATUR+: Laenger wirksam als MGF. Normal s.c. moeglich.",em:"Bedingt empfehlenswert",ev:"Niedrig-Mittel",do:"2mg",ro:[{w:"s.c. Injektion",b:85,no:"Weniger frequent"}]}
+]},{id:"healing",name:"Heilung",bg:"#E8F8F0",co:"#2AA876",bd:"#A7F3D0",rec:"BPC-157 + TB-500 Flaggschiff.",top:"BPC-157 + TB-500",items:[
+{n:"BPC-157 + TB-500 Combo",pu:"98%+",s:5,hot:"TOP",tags:["heilung","verletzung","sehnen","baender","gelenke","entzuendung","regeneration","sport","op","schmerzen"],la:"HEILUNG #1: DIE Verletzungs-Kombination. BPC repariert Gewebe, TB hemmt Entzuendungen. Ideal bei Sport, nach OPs.",em:"Sehr empfehlenswert",ev:"Mittel",do:"4mg | 10mg | 20mg",ro:[{w:"s.c. nah an Verletzung",b:92,no:"Beste Wirkung"},{w:"s.c. Bauch",b:88,no:"Systemisch"}]},
+{n:"BPC-157",pu:"98%+",s:5,hot:"HOT",tags:["heilung","verletzung","sehnen","baender","magen","darm","gastritis","leaky gut","regeneration","gelenke","schmerzen"],la:"HEILUNG ALLROUNDER: 165K Suchen/Monat! Heilt Sehnen, Baender, Gelenke UND Magen-Darm. Auch ORAL moeglich - magensaeurestabil! TikTok-viral.",em:"Sehr empfehlenswert",ev:"Umfangreiche Tierstudien",do:"2mg | 5mg | 10mg | 20mg",ro:[{w:"s.c. lokal",b:92,no:"Nah an Verletzung"},{w:"Oral",b:50,no:"Fuer Darm ideal"},{w:"Intranasal",b:25,no:"Bei Hirnverletzungen"}]},
+{n:"TB-500 (Thymosin Beta-4)",pu:"98%+",s:4,tags:["heilung","entzuendung","regeneration","wundheilung","narben","op","schmerzen"],la:"ENTZUENDUNGSHEMMER: Reparaturzellen-Migration, weniger Narbenbildung. Gut nach OPs.",em:"Empfehlenswert",ev:"Mittel",do:"2mg | 5mg | 10mg | 20mg",ro:[{w:"s.c. Injektion",b:90,no:"Ort weniger relevant"}]},
+{n:"TB-500 Fragment",pu:"98%+",s:3,neu:1,tags:["heilung","entzuendung","budget"],la:"BUDGET-HEILUNG: Aktives Stueck von TB-500. Guenstiger.",em:"Budget-Alternative",ev:"Niedrig-Mittel",do:"10mg",ro:[{w:"s.c. Injektion",b:90,no:"Wie TB-500"}]},
+{n:"BPC+GHK-Cu+TB Triple",pu:"98%+",s:4,tags:["heilung","regeneration","kollagen","haut","op"],la:"PREMIUM-HEILUNG: Reparatur + Entzuendung + Kollagen. Ideal nach groesseren OPs.",em:"Empfehlenswert",ev:"Niedrig",do:"70mg",ro:[{w:"s.c. Injektion",b:90,no:"1x taeglich"}]},
+{n:"BPC+GHK-Cu+TB+KPV Quad",pu:"98%+",s:4,neu:1,tags:["heilung","regeneration","kollagen","darm","entzuendung"],la:"ALL-IN-ONE: Gewebe + Kollagen + Entzuendung + Darm in einem Vial.",em:"Empfehlenswert",ev:"Niedrig",do:"80mg",ro:[{w:"s.c. Injektion",b:90,no:"Universell"}]},
+{n:"GHK-Cu",pu:"98%+",s:4,hot:"HOT",tags:["haut","haare","haarausfall","kollagen","falten","wundheilung","anti-aging","kosmetik"],la:"HAUT + HAARE: +1016% Suchen 2025! Viral in Skincare. Kollagen, straffere Haut, Haarwuchs, Wundheilung.",em:"Sehr empfehlenswert fuer Haut/Haare",ev:"Mittel-Hoch",do:"50mg | 100mg",ro:[{w:"s.c. Injektion",b:92,no:"Systemisch"},{w:"Topisch",b:8,no:"Kosmetik"},{w:"Intradermal",b:85,no:"Sehr effektiv lokal"}]},
+{n:"AHK-Cu",pu:"98%+",s:3,neu:1,tags:["haut","kollagen"],la:"HAUT: Alternatives Kupferpeptid. Weniger erforscht als GHK-Cu.",em:"GHK-Cu ist besser",ev:"Niedrig",do:"100mg",ro:[{w:"s.c. Injektion",b:92,no:"Wie GHK-Cu"}]},
+{n:"Teriparatide",pu:"98%+",s:4,neu:1,tags:["knochen","osteoporose","knochenbruch","fraktur"],la:"KNOCHEN: Einziges Peptid das Knochen AUFBAUT. FDA-zugelassen gegen Osteoporose.",em:"Sehr empfehlenswert bei Knochen",ev:"FDA-zugelassen",do:"10mg",ro:[{w:"s.c. Injektion",b:95,no:"1x taeglich"}]}
+]},{id:"antiaging",name:"Anti-Aging",bg:"#F3EEFF",co:"#8B5CF6",bd:"#DDD6FE",rec:"Epithalon + NAD+ Basis. SS-31 fuer Mitochondrien.",top:"Epithalon + NAD+",items:[
+{n:"Epithalon",pu:"98%+",s:4,hot:"TREND",tags:["anti-aging","telomere","schlaf","melatonin","longevity"],la:"ANTI-AGING #1: Verlaengert DNA-Schutzkappen (Telomere). Besserer Schlaf. Tiere lebten laenger. 10-20-Tage-Zyklen.",em:"Sehr empfehlenswert",ev:"Mittel",do:"10mg | 20mg | 40mg | 50mg",ro:[{w:"s.c. Injektion",b:92,no:"10-20 Tage Zyklen"}]},
+{n:"N-Acetyl Epitalon",pu:"98%+",s:4,neu:1,tags:["anti-aging","telomere","longevity"],la:"ANTI-AGING+: Potentere Epithalon-Version. Stabiler, besser aufnehmbar.",em:"Empfehlenswert",ev:"Niedrig",do:"5mg",ro:[{w:"s.c. Injektion",b:92,no:"Potenter"},{w:"Intranasal",b:32,no:"Verbessert"}]},
+{n:"SS-31 / Elamipretide",pu:"98%+",s:4,hot:"TREND",neu:1,tags:["anti-aging","mitochondrien","energie","muedigkeit","longevity"],la:"ZELL-ENERGIE: Repariert Mitochondrien von innen. Gegen Muedigkeit und Alterung. Einzigartiger Mechanismus. Phase-3.",em:"Sehr empfehlenswert",ev:"Phase-3",do:"10mg | 50mg",ro:[{w:"s.c. Injektion",b:88,no:"Taeglich"}]},
+{n:"MOTS-c",pu:"98%+",s:4,hot:"TREND",tags:["stoffwechsel","ausdauer","sport","energie","insulin","fitness","anti-aging"],la:"SPORT-IM-VIAL: Wirkt wie Training. Verbessert Ausdauer, Insulin, Stoffwechsel. 5mg alle 5 Tage, 4 Injektionen pro Zyklus.",em:"Empfehlenswert",ev:"Humanstudien",do:"10mg | 40mg",ro:[{w:"s.c. Injektion",b:90,no:"Alle 5 Tage morgens"}]},
+{n:"NAD+",pu:"98%+",s:4,hot:"TREND",tags:["anti-aging","energie","gehirn","klarheit","muedigkeit","longevity"],la:"ZELL-ENERGIE: Jede Zelle braucht NAD+. Ab 40 sinkt es 50%+. Mehr Energie, klareres Denken. Als Injektion 10x wirksamer als Tabletten.",em:"Sehr empfehlenswert ab 35+",ev:"Hoch",do:"100mg | 500mg | 1000mg",ro:[{w:"i.v. Infusion",b:100,no:"Maximum"},{w:"i.m.",b:90,no:"Kann brennen"},{w:"s.c.",b:85,no:"Moeglich"}]},
+{n:"Glutathione",pu:"98%+",s:3,tags:["entgiftung","leber","antioxidans","detox"],la:"ENTGIFTUNG: Master-Antioxidans. Entgiftet Leber, schuetzt Zellen. Oral fast wirkungslos.",em:"Empfehlenswert als Injektion",ev:"Hoch",do:"1500mg",ro:[{w:"i.v.",b:100,no:"Standard"},{w:"i.m.",b:85,no:"Alternative"}]},
+{n:"FOXO4-DRI",pu:"98%+",s:3,tags:["anti-aging","senolytisch","longevity"],la:"ZELL-REINIGUNG: Raeumt Zombie-Zellen auf. Teuer und experimentell.",em:"Experimentell",ev:"Niedrig-Mittel",do:"10mg",ro:[{w:"s.c.",b:88,no:"Zyklen alle paar Monate"}]},
+{n:"Humanin",pu:"98%+",s:3,tags:["anti-aging","gehirnschutz","herzschutz","mitochondrien"],la:"ZELLSCHUTZ: Mitochondrien-Peptid. Gehirn- und Herzschutz.",em:"Experimentell",ev:"Niedrig-Mittel",do:"10mg",ro:[{w:"s.c.",b:88,no:"Experimentell"}]}
+]},{id:"immune",name:"Immunsystem",bg:"#FEF7E8",co:"#D97706",bd:"#FDE68A",rec:"Thymosin Alpha-1 Gewinner. KPV fuer Darm.",top:"Thymosin Alpha-1",items:[
+{n:"Thymosin Alpha-1",pu:"98%+",s:5,hot:"TOP",tags:["immunsystem","abwehr","krebs","hepatitis","infektion","t-zellen"],la:"IMMUNSYSTEM #1: In 30+ Laendern zugelassen. Staerkt T-Zellen. Eingesetzt bei Hepatitis, Krebs. 200+ Publikationen.",em:"Sehr empfehlenswert",ev:"Zugelassen",do:"2mg | 5mg | 10mg",ro:[{w:"s.c.",b:88,no:"2x pro Woche"}]},
+{n:"LL-37",pu:"98%+",s:4,tags:["infektion","bakterien","biofilm","lyme","antibiotikum"],la:"ANTIBIOTIKUM NATUERLICH: Toetet Bakterien, Viren, Biofilme. Besonders bei Borreliose/Lyme und SIBO.",em:"Empfehlenswert bei Infektionen",ev:"Mittel-Hoch",do:"5mg",ro:[{w:"s.c.",b:90,no:"Taeglich"},{w:"Intranasal",b:28,no:"Atemwege"},{w:"Topisch",b:10,no:"Wunden"}]},
+{n:"KPV",pu:"98%+",s:4,tags:["darm","reizdarm","crohn","colitis","entzuendung","ibs","verdauung"],la:"DARM-HEILUNG: Entzuendungshemmer fuer Darm. ORAL einnehmbar! Ideal bei Reizdarm, Crohn, Colitis.",em:"Sehr empfehlenswert bei Darm",ev:"Mittel",do:"10mg",ro:[{w:"Oral",b:60,no:"Ideal fuer Darm"},{w:"s.c.",b:92,no:"Systemisch"}]},
+{n:"Thymalin",pu:"98%+",s:3,tags:["immunsystem","immunbalance","autoimmun"],la:"IMMUN-BALANCE: Bringt Immunsystem ins Gleichgewicht. Gut bei Autoimmun.",em:"Solide Wahl",ev:"Mittel",do:"10mg",ro:[{w:"i.m.",b:88,no:"10-Tage-Zyklen"}]},
+{n:"PNC-27",pu:"98%+",s:3,neu:1,tags:["krebs","tumor","experimentell"],la:"ANTI-KREBS EXPERIMENTAL: Zerstoert Krebszellen selektiv. Keine klinischen Studien.",em:"Sehr experimentell",ev:"Praeklinisch",do:"5mg | 10mg",ro:[{w:"s.c.",b:85,no:"Experimentell"}]}
+]},{id:"cognitive",name:"Kognition",bg:"#E8F7FE",co:"#0EA5E9",bd:"#BAE6FD",rec:"NA-Semax fuer Fokus, NA-Selank fuer Angst.",top:"NA-Semax Amidate",items:[
+{n:"NA-Semax Amidate",pu:"98%+",s:5,hot:"HOT",tags:["fokus","konzentration","gedaechtnis","lernen","gehirn","nootropikum","bdnf","produktivitaet","klarheit"],la:"FOKUS #1: Beliebtester Gehirn-Booster. Erhoeht BDNF massiv. Fokus, Gedaechtnis, Lernen. Nasenspray in 5-10 Min wirksam. Favorit bei Biohackern.",em:"Sehr empfehlenswert",ev:"Klinische Studien",do:"30mg",ro:[{w:"Intranasal",b:65,no:"BEVORZUGT, direkt ins Gehirn"}]},
+{n:"Semax",pu:"98%+",s:4,tags:["fokus","konzentration","gedaechtnis","gehirn","nootropikum","neuroprotektiv"],la:"FOKUS + GEHIRNSCHUTZ: In Russland zugelassen. Guenstiger als NA-Version.",em:"Empfehlenswert",ev:"Zugelassen in RU",do:"5mg | 10mg | 30mg",ro:[{w:"Intranasal",b:55,no:"3x taeglich"}]},
+{n:"NA-Selank Amidate",pu:"98%+",s:4,tags:["angst","stress","beruhigung","lernen","gehirn","nootropikum","panik","entspannung"],la:"ANTI-ANGST + LERNEN: Reduziert Angst, Panik, Stress OHNE Muedigkeit. Kein Suchtpotential. Nasenspray.",em:"Sehr empfehlenswert bei Angst",ev:"Mittel",do:"30mg",ro:[{w:"Intranasal",b:65,no:"BEVORZUGT"}]},
+{n:"Selank",pu:"98%+",s:4,tags:["angst","stress","beruhigung","immunsystem","entspannung"],la:"ANTI-ANGST: In Russland zugelassen. Beruhigend + immunstaerkend. Guenstig.",em:"Empfehlenswert bei Angst",ev:"Zugelassen in RU",do:"5mg | 10mg | 30mg",ro:[{w:"Intranasal",b:50,no:"3x taeglich"}]},
+{n:"Semax+Selank Combo",pu:"98%+",s:4,neu:1,tags:["fokus","angst","konzentration","stress","combo","nootropikum"],la:"FOKUS + ENTSPANNUNG: Beide in einem Vial. 2-in-1 Loesung.",em:"Empfehlenswert",ev:"Mittel",do:"20mg",ro:[{w:"Intranasal",b:55,no:"Beide wirksam"}]},
+{n:"Cerebrolysin",pu:"98%+",s:4,neu:1,tags:["gehirn","demenz","alzheimer","schlaganfall","neurogenese","gedaechtnis"],la:"GEHIRN-REGENERATION: In 40+ Laendern zugelassen. Foerdert neue Gehirnzellen. Bei Demenz, Schlaganfall.",em:"Empfehlenswert",ev:"Zugelassen",do:"60mg x6 | 60mg x10",ro:[{w:"i.m.",b:88,no:"5-10ml taeglich"}]},
+{n:"Adamax",pu:"98%+",s:3,neu:1,tags:["fokus","angst","gehirn","nootropikum"],la:"FOKUS + ANTI-ANGST: Wie Semax mit staerkerer Anti-Angst-Wirkung.",em:"Bedingt empfehlenswert",ev:"Niedrig",do:"5mg",ro:[{w:"Intranasal",b:58,no:"ZNS-Wirkung"}]},
+{n:"P21",pu:"98%+",s:3,neu:1,tags:["gehirn","gedaechtnis","neurogenese","hippocampus","lernen"],la:"NEUE GEHIRNZELLEN: Zellwachstum im Gedaechtniszentrum. Tierstudien positiv.",em:"Experimentell",ev:"Praeklinisch",do:"10mg",ro:[{w:"s.c.",b:88,no:"Taeglich"}]},
+{n:"PE 22-28",pu:"98%+",s:3,tags:["depression","antidepressivum","stimmung","gehirn"],la:"ANTIDEPRESSIVUM: Wirkt schneller als klassische ADs in Tierstudien.",em:"Fuer Informierte",ev:"Praeklinisch",do:"10mg",ro:[{w:"Intranasal",b:48,no:"Bevorzugt"}]},
+{n:"DSIP",pu:"98%+",s:3,tags:["schlaf","tiefschlaf","schlafstoerung","insomnia","erholung"],la:"TIEFSCHLAF: Foerdert Delta-Schlaf fuer Erholung. Wirkt nicht bei jedem gleich.",em:"Einen Versuch wert",ev:"Inkonsistent",do:"2mg | 5mg | 10mg | 15mg",ro:[{w:"s.c.",b:88,no:"Abends"}]},
+{n:"Pinealon",pu:"98%+",s:2,tags:["schlaf","melatonin","serotonin","gehirn"],la:"SCHLAF + STIMMUNG: Khavinson-Peptid. Melatonin/Serotonin. Kaum Beweise.",em:"Fuer Neugierige",ev:"Niedrig",do:"20mg",ro:[{w:"s.c.",b:92,no:"Tripeptid"},{w:"Sublingual",b:40,no:"Moeglich"}]}
+]},{id:"sexual",name:"Libido",bg:"#FDF0F7",co:"#EC4899",bd:"#FBCFE8",rec:"PT-141 FDA-zugelassen. Kisspeptin-10 natuerlich.",top:"PT-141",items:[
+{n:"PT-141 (Bremelanotide)",pu:"98%+",s:5,hot:"TOP",tags:["libido","sex","lust","erektion","potenz"],la:"LIBIDO #1: EINZIGES zugelassenes Lust-Medikament. Erzeugt echtes Verlangen im Gehirn. Maenner UND Frauen. 45 Min, 6-12h Wirkung.",em:"Sehr empfehlenswert",ev:"FDA-zugelassen",do:"10mg",ro:[{w:"s.c.",b:89,no:"45min vor Aktivitaet"}]},
+{n:"Kisspeptin-10",pu:"98%+",s:3,neu:1,tags:["libido","testosteron","hormone","fruchtbarkeit","natuerlich"],la:"LIBIDO NATUERLICH: Erhoeht Testosteron und Libido ueber Hormonkette.",em:"Empfehlenswert",ev:"Mittel",do:"5mg | 10mg",ro:[{w:"s.c.",b:88,no:"Kurze HWZ"}]},
+{n:"Melanotan 1",pu:"98%+",s:4,tags:["braeunung","haut","sonne"],la:"BRAEUNUNG: Braun OHNE Sonne. Sicherer als MT2. EU-zugelassen.",em:"Empfehlenswert",ev:"EU-zugelassen",do:"10mg",ro:[{w:"s.c.",b:88,no:"Taeglich Aufladung"}]},
+{n:"Melanotan 2",pu:"98%+",s:3,tags:["braeunung","libido","erektion","haut"],la:"BRAEUNUNG + LIBIDO: Staerker als MT1, foerdert Erektionen. Mehr Nebenwirkungen.",em:"Mit Vorsicht",ev:"Mittel",do:"5mg | 10mg",ro:[{w:"s.c.",b:88,no:"Niedrig starten!"}]},
+{n:"Oxytocin",pu:"98%+",s:3,tags:["bindung","vertrauen","empathie","naehe","sozial","angst"],la:"BINDUNG: Kuschelhormon. Vertrauen, Empathie, emotionale Naehe. Nasenspray.",em:"Situativ empfehlenswert",ev:"Zugelassen",do:"2mg | 5mg | 10mg",ro:[{w:"Intranasal",b:4,no:"Standard, direkt ins Gehirn"}]},
+{n:"Alprostadil",pu:"98%+",s:4,neu:1,tags:["erektion","erektile dysfunktion","potenz","sex"],la:"EREKTION: FDA-zugelassen. Wirkt in 5-10 Min wenn Viagra versagt.",em:"Empfehlenswert",ev:"FDA-zugelassen",do:"20mcg",ro:[{w:"Intrakavernoes",b:100,no:"In Schwellkoerper"}]},
+{n:"Gonadorelin",pu:"98%+",s:3,tags:["testosteron","hormone","fruchtbarkeit","pct","trt"],la:"TESTOSTERON NATUERLICH: Natuerliches GnRH. Steigert Testo und Fruchtbarkeit.",em:"Empfehlenswert",ev:"Zugelassen",do:"2mg",ro:[{w:"s.c.",b:88,no:"Pulsatil"}]}
+]},{id:"fertility",name:"Fertilitaet",bg:"#EEF0FE",co:"#6366F1",bd:"#C7D2FE",rec:"HCG unverzichtbar bei TRT.",top:"HCG",items:[
+{n:"HCG",pu:"95%+",s:5,tags:["fruchtbarkeit","testosteron","trt","hoden","pct","kinderwunsch"],la:"FERTILITAET #1: Haelt Hoden bei TRT aktiv. UNVERZICHTBAR bei Testosteron-Therapie.",em:"Unverzichtbar bei TRT",ev:"Zugelassen",do:"2000IU | 5000IU | 10000IU",ro:[{w:"s.c.",b:89,no:"Bevorzugt"},{w:"i.m.",b:92,no:"Traditionell"}]},
+{n:"HMG",pu:"95%+",s:5,tags:["fruchtbarkeit","spermien","eizelle","ivf","kinderwunsch"],la:"FRUCHTBARKEIT: FSH+LH. Klinik-Standard bei Kinderwunsch.",em:"Sehr empfehlenswert",ev:"Zugelassen",do:"75IU",ro:[{w:"i.m.",b:92,no:"Standard"}]},
+{n:"Gonadorelin",pu:"98%+",s:3,tags:["fruchtbarkeit","testosteron","natuerlich","pct","trt"],la:"HORMONE NATUERLICH: Natuerliches GnRH. Sanfter als HCG.",em:"Empfehlenswert als Alternative",ev:"Zugelassen",do:"2mg",ro:[{w:"s.c.",b:88,no:"Pulsatil"}]},
+{n:"Kisspeptin-10",pu:"98%+",s:3,tags:["fruchtbarkeit","hormone","ivf","natuerlich","kinderwunsch"],la:"NATUERLICHSTER Hormon-Trigger. In IVF-Studien erfolgreich.",em:"Empfehlenswert",ev:"Mittel",do:"5mg | 10mg",ro:[{w:"s.c.",b:88,no:"Kurze HWZ"}]}
+]},{id:"khavinson",name:"Bioregulatoren",bg:"#F0F2F5",co:"#64748B",bd:"#CBD5E1",rec:"Russische Forschung. Sublingual moeglich.",top:"Cardiogen",items:[
+{n:"Cardiogen (AEDR)",pu:"98%+",s:3,tags:["herz","herzschutz","bioregulator"],la:"HERZ: Herz-Bioregulator. Russische Forschung.",em:"Fuer Neugierige",ev:"Niedrig",do:"20mg",ro:[{w:"s.c.",b:92,no:"10-Tage-Zyklen"},{w:"Sublingual",b:40,no:"Moeglich"}]},
+{n:"Pancragen (KEDW)",pu:"98%+",s:3,tags:["pankreas","insulin","diabetes","bioregulator"],la:"PANKREAS: Soll Insulinproduktion verbessern.",em:"Experimentell",ev:"Niedrig",do:"20mg",ro:[{w:"s.c.",b:92,no:"10-Tage-Zyklen"}]},
+{n:"Testagen (KEDG)",pu:"98%+",s:3,tags:["testosteron","hoden","bioregulator"],la:"HODEN: Soll Testosteron unterstuetzen. HCG ist besser belegt.",em:"HCG ist besser",ev:"Niedrig",do:"20mg | 40mg",ro:[{w:"s.c.",b:92,no:"10-Tage-Zyklen"}]},
+{n:"17+ weitere",pu:"98%+",s:2,tags:["bioregulator","khavinson","lunge","leber","prostata","knorpel"],la:"ORGAN-PEPTIDE: Fuer jedes Organ eins. Faszinierend, kaum Beweise.",em:"Nur fuer Experimentierfreudige",ev:"Niedrig",do:"20mg - 60mg",ro:[{w:"s.c.",b:92,no:"Standard"},{w:"Sublingual",b:38,no:"Kurze Peptide"}]}
+]},{id:"special",name:"Spezial",bg:"#FEF0F0",co:"#DC2626",bd:"#FECACA",rec:"EPO nur medizinisch! Botox, Hyaluron kosmetisch.",top:"Situationsabhaengig",items:[
+{n:"EPO",pu:"98%+",s:5,tags:["ausdauer","blut","sauerstoff","sport","doping","anaemie"],la:"AUSDAUER EXTREM: Mehr rote Blutkoerperchen. THROMBOSE-RISIKO!",em:"Nur medizinisch!",ev:"Zugelassen",do:"3000IU",ro:[{w:"s.c.",b:88,no:"Aerztliche Kontrolle!"}]},
+{n:"ACE-031",pu:"98%+",s:3,tags:["muskelaufbau","myostatin","anabol"],la:"MUSKELWACHSTUM: Entfernt Muskelwachstumsbremse. Nebenwirkungen!",em:"Nicht fuer Laien",ev:"Mittel",do:"1mg",ro:[{w:"s.c.",b:85,no:"Grosses Protein"}]},
+{n:"AICAR",pu:"98%+",s:3,tags:["ausdauer","sport","fettverbrennung","fitness","energie"],la:"SPORT OHNE SPORT: AMPK-Aktivator. Maeuse liefen 44% weiter.",em:"Interessant",ev:"Mittel",do:"50mg",ro:[{w:"s.c.",b:92,no:"Kleines Molekuel"}]},
+{n:"VIP (Aviptadil)",pu:"98%+",s:3,tags:["lunge","asthma","copd","bronchien"],la:"LUNGE: Weitet Bronchien, schuetzt Nervenzellen.",em:"Nischenprodukt",ev:"Mittel",do:"5mg | 10mg",ro:[{w:"i.v.",b:100,no:"Standard"},{w:"Inhalation",b:50,no:"Fuer Lunge"}]},
+{n:"Botulinum Toxin",pu:"98%+",s:4,neu:1,tags:["botox","falten","migraene","kosmetik"],la:"BOTOX: Glaettet Falten, hilft bei Migraene. NUR Fachpersonal!",em:"Nur durch Aerzte!",ev:"Zugelassen",do:"100IU",ro:[{w:"i.m. lokal",b:100,no:"NUR Fachpersonal"}]},
+{n:"Snap-8",pu:"98%+",s:3,neu:1,tags:["falten","anti-falten","kosmetik","haut"],la:"ANTI-FALTEN SERUM: Mildes Botox zum Auftragen. Taeglich als Serum.",em:"Empfehlenswert kosmetisch",ev:"Mittel",do:"10mg",ro:[{w:"Topisch",b:8,no:"Taeglich"}]},
+{n:"Hyaluronsaeure",pu:"98%+",s:4,neu:1,tags:["filler","lippen","falten","kosmetik","haut"],la:"HAUTFUELLER: Falten, Lippen, Konturen. 6-18 Monate. NUR Arzt!",em:"Nur durch Aerzte",ev:"Zugelassen",do:"5mg Gel",ro:[{w:"Intradermal",b:100,no:"NUR Fachpersonal"}]},
+{n:"Ara-290",pu:"98%+",s:3,tags:["neuropathie","nervenschmerzen"],la:"NERVENSCHUTZ: EPO-Verwandter gegen Neuropathie.",em:"Nischenprodukt",ev:"Mittel",do:"10mg",ro:[{w:"s.c.",b:88,no:"Taeglich"}]},
+{n:"Bac. Water",s:0,tags:["zubehoer","wasser","mischen"],la:"ZUBEHOER: Steriles Wasser zum Aufloesen. PFLICHT. Benzylalkohol = 28 Tage haltbar.",em:"Pflichtbestellung",do:"3ml | 5ml | 10ml",ro:[{w:"Zum Mischen",b:0,no:"BenzAlk=28d, rein=24h"}]}
+]}];
+
+var G=[
+{t:"Abnehmen - Vergleich",ic:"\uD83D\uDD25",co:"#E85D3A",tx:"1. Retatrutide - 28.7% Gewichtsverlust (Phase-3 TRIUMPH-4)\n2. Tirzepatide - 20-22% (FDA-zugelassen)\n3. Semaglutide - 14-17% (am laengsten erforscht)\n\nWirkstaerke: Retatrutide > Tirzepatide > Semaglutide\nSicherheit: Semaglutide > Tirzepatide > Retatrutide"},
+{t:"Beste Kombinationen",ic:"\uD83E\uDDE9",co:"#2D7DD2",tx:"ABNEHMEN + MUSKELERHALT:\nRetatrutide/Tirzepatide + HGH oder CJC/Ipa\n\nHEILUNG:\nBPC-157 + TB-500\n\nANTI-AGING:\nEpithalon + NAD+ + SS-31\n\nGEHIRN:\nNA-Semax + NA-Selank intranasal\n\nDARM:\nKPV oral + BPC-157 oral\n\nTRT:\nHCG (Pflicht) + Gonadorelin"},
+{t:"Fuer Einsteiger",ic:"\uD83C\uDF31",co:"#2AA876",tx:"ABNEHMEN: Semaglutide 5mg\nANTI-AGING: CJC/Ipa + Epithalon\nHEILUNG: BPC-157 allein reicht meist\nFOKUS: NA-Semax intranasal\n\nImmer Bac Water mitbestellen!"},
+{t:"Was NICHT kombinieren",ic:"\u26A0\uFE0F",co:"#DC2626",tx:"- NICHT mehrere GLP-1-Agonisten gleichzeitig\n- NICHT GHRP-6 mit Abnehm-Peptiden\n- NICHT EPO ohne Blutkontrollen\n- NICHT Hexarelin laenger als 8 Wochen\n- NICHT Botox/Filler selbst anwenden"},
+{t:"Lagerung & Handling",ic:"\u2744\uFE0F",co:"#0EA5E9",tx:"VOR Mischen: Kuehlschrank 2-8 Grad\nNACH Mischen (Bac+BenzAlk): 28 Tage\nNACH Mischen (rein): 24 Stunden\nNICHT einfrieren. Sanft schwenken.\nInsulinspritzen U-100 verwenden."}
+];
+
+var S={cat:"weight",oi:null,q:"",gOpen:false,gi:null};
+var $=function(id){return document.getElementById(id)};
+
+function stars(n){if(!n)return"";var s="";for(var i=0;i<5;i++)s+=i<n?"\u2605":"\u2606";return s;}
+function ec(t){if(/^Sehr |^Unverzichtbar|^Pflicht/.test(t))return"e-green";if(/^Empfehlenswert|^Solide/.test(t))return"e-blue";if(/^Bedingt|^Budget|^Einen|^Situativ|^Interessant/.test(t))return"e-yellow";if(/^Fuer |^Experimentell|^Nischen/.test(t))return"e-purple";return"e-red";}
+function bc(b){return b>=80?"#22C55E":b>=50?"#F59E0B":b>=20?"#F97316":b>0?"#EF4444":"#94A3B8";}
+
+function badges(it){
+  var h="";
+  if(it.neu)h+='<span class="badge b-neu">NEU</span> ';
+  if(it.hot==="HOT")h+='<span class="badge b-hot">\uD83D\uDD25 HOT</span> ';
+  if(it.hot==="TREND")h+='<span class="badge b-trend">\u2728 TREND</span> ';
+  if(it.hot==="TOP")h+='<span class="badge b-top">\u2B50 TOP</span> ';
+  return h;
+}
+
+function rItem(it,key,extra){
+  var op=S.oi===key;
+  var h='<div class="item'+(it.neu?" is-neu":"")+'">';
+  h+='<div class="item-head" data-key="'+key+'">';
+  h+='<div style="flex:1;min-width:0"><div class="item-title">'+badges(it)+it.n+(extra||"")+'</div>';
+  h+='<div class="item-sub">'+it.do+'</div></div>';
+  h+='<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">';
+  var st=stars(it.s);if(st)h+='<span class="stars">'+st+'</span>';
+  h+='<span class="arrow'+(op?" open":"")+'">&#9662;</span></div></div>';
+  if(op){
+    h+='<div class="detail">';
+    h+='<div class="laien"><div class="laien-lbl">Einfach erklaert</div><div class="laien-txt">'+it.la+'</div></div>';
+    h+='<div class="empf '+ec(it.em)+'">'+it.em+'</div>';
+    if(it.pu&&it.pu!=="-")h+='<div><span class="purity-tag">Reinheit: '+it.pu+'</span></div>';
+    if(it.ev)h+='<div class="slbl">Evidenzlage</div><div class="stxt">'+it.ev+'</div>';
+    if(it.ro&&it.ro.length){
+      h+='<div class="routes"><div class="rlbl">Verabreichung + Bioverfuegbarkeit</div>';
+      it.ro.forEach(function(r){var c=bc(r.b);h+='<div class="rrow"><span class="rname">'+r.w+'</span><div class="rbar-bg"><div class="rbar" style="width:'+r.b+'%;background:'+c+'"></div></div><span class="rbio" style="color:'+c+'">~'+r.b+'%</span><span class="rnote">'+r.no+'</span></div>';});
+      h+='</div>';
+    }
+    h+='</div>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function render(){
+  var tw=$("tw"),app=$("app"),sc=$("sc");
+  var q=S.q.trim().toLowerCase();
+  var isQ=q.length>=2;
+  sc.style.display=S.q?"block":"none";
+
+  // TABS
+  if(!isQ){
+    var th='<button class="tab tab-guide'+(S.gOpen?" active":"")+'" data-act="guide">\uD83D\uDCA1 Guide & Combos</button>';
+    D.forEach(function(c){
+      var a=S.cat===c.id&&!S.gOpen;
+      th+='<button class="tab" data-act="cat" data-id="'+c.id+'" style="'+(a?"border:2px solid "+c.co+";background:"+c.bg+";color:"+c.co+";font-weight:600":"")+'">'+c.name+'</button>';
+    });
+    tw.innerHTML=th;tw.style.display="";
+  }else{tw.style.display="none";}
+
+  // SEARCH
+  if(isQ){
+    var res=[];
+    D.forEach(function(cat){cat.items.forEach(function(it){
+      var mt=it.tags&&it.tags.some(function(t){return t.indexOf(q)>=0;});
+      var mn=it.n.toLowerCase().indexOf(q)>=0;
+      var ml=it.la.toLowerCase().indexOf(q)>=0;
+    });});
+    var h='<div class="content"><div class="scount">'+res.length+' Ergebnisse fuer "'+q+'"</div>';
+    if(!res.length)h+='<div class="sempty"><div class="sempty-icon">\uD83D\uDD0D</div><p>Nichts gefunden. Probiere: fokus, abnehmen, schlaf, libido, heilung, haut, angst...</p></div>';
+    res.forEach(function(r,i){h+=rItem(r.it,"s"+i,'<span class="badge b-cat" style="background:'+r.cb+';color:'+r.cc+'">'+r.cn+'</span>');});
+    h+='</div>';app.innerHTML=h;return;
+  }
+
+  // GUIDE
+  if(S.gOpen){
+    var h='<div class="content"><div class="guide-intro"><h2>\uD83D\uDCA1 Peptid-Guide</h2><p>Empfehlungen, Kombinationen und Warnungen.</p></div>';
+    G.forEach(function(g,i){
+      var op=S.gi===i;
+      h+='<div class="gitem"><div class="ghead" data-gidx="'+i+'"><div class="ghead-left"><span class="ghead-icon">'+g.ic+'</span><span class="ghead-title" style="color:'+g.co+'">'+g.t+'</span></div><span class="arrow'+(op?" open":"")+'">&#9662;</span></div>';
+      if(op)h+='<div class="gcontent"><pre>'+g.tx+'</pre></div>';
+      h+='</div>';
+    });
+    h+='</div>';app.innerHTML=h;return;
+  }
+
+  // CATEGORY
+  var cat=D.find(function(c){return c.id===S.cat;});
+  if(!cat)return;
+  var h='<div class="content"><div class="rec-box" style="background:'+cat.bg+';border:1px solid '+cat.bd+'"><div class="rec-top" style="color:'+cat.co+'">Top: '+cat.top+'</div><p>'+cat.rec+'</p></div>';
+  cat.items.forEach(function(it,i){h+=rItem(it,i,"");});
+  h+='</div>';app.innerHTML=h;
+}
+
+// EVENT DELEGATION
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-key]");
+  if(el){
+    var k=el.dataset.key;
+    var parsed=k.charAt(0)==="s"?k:parseInt(k);
+    S.oi=S.oi===parsed?null:parsed;
+    render();
+    return;
+  }
+  var gidx=e.target.closest("[data-gidx]");
+  if(gidx){var i=parseInt(gidx.dataset.gidx);S.gi=S.gi===i?null:i;render();return;}
+  var act=e.target.closest("[data-act]");
+  if(act){
+    if(act.dataset.act==="guide"){S.gOpen=!S.gOpen;S.oi=null;S.gi=null;render();}
+    else if(act.dataset.act==="cat"){S.cat=act.dataset.id;S.gOpen=false;S.oi=null;render();}
+  }
+});
+
+$("si").addEventListener("input",function(e){S.q=e.target.value;S.oi=null;render();});
+$("sc").addEventListener("click",function(){S.q="";$("si").value="";S.oi=null;render();});
+
+render();
+</script>
+</body>
+</html>
